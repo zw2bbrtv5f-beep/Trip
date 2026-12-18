@@ -1,8 +1,15 @@
 /* ODI — 거의 흰 바탕 · 갈색 · 연핑크 포인트 · 하늘색 */
+/* 글씨체: 나눔스퀘어라운드 (둥글고 애플 기본체처럼 단정) — 보통 R은 본문, 굵게 B는 제목 · 굵은 글씨 */
 @font-face {
-  font-family: "IBM Plex Sans KR";
-  src: url("fonts/IBMPlexSansKR-Medium.ttf") format("truetype");
-  font-weight: 400 700; /* 중간 굵기(Medium) 한 가지만 넣음 — 굵게 쓸 때 가짜로 더 두껍게 그리지 않도록 */
+  font-family: "NanumSquareRound";
+  src: url("fonts/NanumSquareRoundR.woff2") format("woff2");
+  font-weight: 100 599;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NanumSquareRound";
+  src: url("fonts/NanumSquareRoundB.woff2") format("woff2");
+  font-weight: 600 900; /* 굵게 쓸 때 가짜로 두껍게 그리지 않고 B 파일을 씀 */
   font-display: swap;
 }
 :root {
@@ -20,18 +27,18 @@
   --sky-d: #4A6B95;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
-  --cute: "IBM Plex Sans KR","Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --cute: "NanumSquareRound", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", sans-serif;
+  font-family: "NanumSquareRound", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", sans-serif; /* 중국어 한자는 아이폰 기본(PingFang)으로 */
   font-size: 14px; line-height: 1.45; -webkit-text-size-adjust: 100%;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 a { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
-.cute { font-family: var(--cute); font-weight: 500; }
+.cute { font-family: var(--cute); font-weight: 700; }
 .spacer { flex: 1; }
 .muted { color: var(--muted); }
 .ic { width: 22px; height: 22px; flex: none; vertical-align: middle; }
