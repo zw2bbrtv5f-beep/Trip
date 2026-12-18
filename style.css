@@ -197,6 +197,14 @@ main { padding: 6px 16px calc(var(--safe-b) + 100px); max-width: 720px; margin: 
   width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; background: #FFFCF6; font-size: 16px; /* 아이폰 확대 방지 */
 }
 .field textarea { min-height: 56px; resize: vertical; }
+/* 입력 칸 오른쪽 끝 ✕ (지우기) */
+.clr-wrap { position: relative; }
+.clr-wrap > input, .clr-wrap > textarea { padding-right: 38px !important; }
+.clr { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 13px; line-height: 32px; text-align: center; padding: 0; cursor: pointer; }
+.clr::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #EFE8DD; z-index: -1; }
+.clr-wrap { isolation: isolate; }
+.clr-wrap.ta .clr { top: 4px; transform: none; }
+.clr-wrap.empty .clr { display: none; }
 .field .help { font-size: 11px; color: var(--muted); margin-top: 3px; }
 .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } /* 칸이 내용보다 좁아질 수 있게 */
 .grid2 > * { min-width: 0; }

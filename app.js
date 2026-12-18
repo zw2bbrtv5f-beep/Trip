@@ -461,12 +461,15 @@ function fieldHtml(f, v) {
       `</div><input type="hidden" name="${f.key}" value="${esc(val)}">${help}</div>`;
   }
   let input;
-  if (f.type === 'textarea') input = `<textarea id="${id}" name="${f.key}" rows="${f.rows || 2}"${ph}>${esc(val)}</textarea>`;
+  // 글을 쓰는 칸 오른쪽 끝 ✕: 길게 붙여넣은 링크 등을 한 번에 지움 (비어 있으면 숨김)
+  const clr = t => `<div class="clr-wrap${String(val) === '' ? ' empty' : ''}${t ? ' ta' : ''}">${input}<button type="button" class="clr" aria-label="지우기" tabindex="-1">✕</button></div>`;
+  if (f.type === 'textarea') { input = `<textarea id="${id}" name="${f.key}" rows="${f.rows || 2}"${ph}>${esc(val)}</textarea>`; input = clr(true); }
   else if (f.type === 'select') {
     input = `<select id="${id}" name="${f.key}">` + f.options.map(o => `<option value="${esc(o[0])}" ${String(o[0]) === String(val) ? 'selected' : ''}>${esc(o[1])}</option>`).join('') + '</select>';
   } else {
     const extra = f.type === 'number' ? ' inputmode="decimal" step="any"' : f.type === 'url' ? ' inputmode="url" autocapitalize="off"' : '';
     input = `<input id="${id}" name="${f.key}" type="${f.type === 'url' ? 'text' : (f.type || 'text')}" value="${esc(val)}"${ph}${extra}>`;
+    if (!f.type || ['text', 'url', 'number', 'search'].includes(f.type)) input = clr(false);
   }
   return `<div class="field">${f.label ? `<label for="${id}">${esc(f.label)}</label>` : ''}${input}${help}</div>`;
 }
@@ -1567,6 +1570,22 @@ document.addEventListener('click', e => {
   if (el.tagName === 'A') return;
   const fn = actions[el.dataset.act];
   if (fn) { e.preventDefault(); e.stopPropagation(); fn(el.dataset, el); }
+});
+// 입력 칸 ✕: 누르면 그 칸만 비우고 계속 쓸 수 있게 커서를 둠
+document.addEventListener('click', e => {
+  const b = e.target.closest('.clr');
+  if (!b) return;
+  e.preventDefault();
+  const w = b.parentElement, inp = w.querySelector('input, textarea');
+  inp.value = '';
+  w.classList.add('empty');
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.dispatchEvent(new Event('change', { bubbles: true }));
+  inp.focus();
+});
+document.addEventListener('input', e => {
+  const w = e.target.parentElement;
+  if (w && w.classList.contains('clr-wrap')) w.classList.toggle('empty', e.target.value === '');
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (view) { closeViewer(); return; } closeSheet(); $('#bigtext').hidden = true; }
