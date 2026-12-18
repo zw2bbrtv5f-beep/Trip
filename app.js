@@ -1,5 +1,5 @@
 'use strict';
-/* ODI — 우리 어디 갈까? 빌드 도구 없이 돌아가는 부부 여행 계획 웹앱
+/* ODI — 우리 오디 갈까? 빌드 도구 없이 돌아가는 부부 여행 계획 웹앱
    선 아이콘 일부는 Lucide(ISC 허가) 모양을 참고해 그림 */
 
 const KEY = 'yjd-travel-v1'; // 휴대폰 저장 이름 — 바꾸면 지금 기록이 안 보임 (3차 D3)
@@ -1199,7 +1199,7 @@ const COVER = `<svg class="deco" viewBox="0 0 360 150" preserveAspectRatio="xMid
   <path d="M0 150 V128 q40 -14 80 0 V150z" fill="#3F6A8F" opacity=".5"/></svg>`;
 function renderHome() {
   curTrip = null;
-  document.title = 'ODI · 우리 어디 갈까?';
+  document.title = 'ODI · 우리 오디 갈까?';
   const upcoming = db.trips.filter(t => !isPast(t)).sort((a, b) => (a.start || '9').localeCompare(b.start || '9'));
   const past = db.trips.filter(isPast).sort((a, b) => (b.start || '').localeCompare(a.start || ''));
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -1220,7 +1220,7 @@ function renderHome() {
   const mini = t => { const st = tripStatus(t); return `<div class="mini" data-act="openTrip" data-id="${t.id}"><div class="thumb"${t.cover ? ` data-thumb="${t.cover}"` : ''}>${esc(t.emoji || '✈️')}</div>
     <div class="b"><b>${esc(t.title)}</b><span>${tripRange(t)}</span></div>${st && st[1] !== 'gray' ? `<span class="badge ${st[1]}">${st[0]}</span>` : ''}<span class="chev">${ic('right')}</span></div>`; };
   $('#app').className = 'home';
-  $('#app').innerHTML = `<header class="top"><div class="brand-wrap"><div class="brand"><span class="logo cute">ODI</span><span class="logo-emo">✈️❤️</span></div><div class="tagline">우리 어디 갈까?</div></div><span class="spacer"></span>
+  $('#app').innerHTML = `<header class="top"><div class="brand-wrap"><div class="brand"><span class="logo cute">ODI</span><span class="logo-emo">✈️💕</span></div><div class="tagline">우리 오디 갈까?</div></div><span class="spacer"></span>
       <button class="icbtn" data-act="settings" aria-label="설정">${ic('sliders')}</button></header>
     <main>
       <div class="hello"><div class="hello-t cute">전윤정덕 쀼의 여행 👩‍❤️‍👨</div></div>
