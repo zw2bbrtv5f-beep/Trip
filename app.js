@@ -784,8 +784,8 @@ function itemForm(t, day, it) {
   const p = resolveItem(t, it);
   const fields = [];
   if (it.kind === 'note') fields.push({ key: 'title', label: '할 일', ph: '예: 마사지, 자유시간' });
-  fields.push({ row: [{ key: 'time', label: '시간', type: 'time' }, { key: 'moveMin', label: '앞에서 오는 시간 (분)', type: 'number', ph: '예: 25' }] });
-  fields.push({ key: 'move', label: '앞 일정에서 어떻게 와요?', type: 'chips', toggle: true, options: MOVES.map(m => [m[0], m[1] + ' ' + m[2]]) });
+  fields.push({ row: [{ key: 'time', label: '시간 (선택)', type: 'time' }, { key: 'moveMin', label: '앞에서 오는 시간 (분, 선택)', type: 'number', ph: '예: 25' }] });
+  fields.push({ key: 'move', label: '앞 일정에서 어떻게 와요? (선택)', type: 'chips', toggle: true, options: MOVES.map(m => [m[0], m[1] + ' ' + m[2]]), help: '시간 · 이동은 안 적어도 저장돼요' });
   openForm({
     title: (p.name || p.nameLocal || '일정'),
     values: it,
@@ -973,8 +973,6 @@ function renderPlan(t, day) {
 function itemDetail(t, day, id) {
   const list = dayList(t, day), i = list.findIndex(x => x.id === id), it = list[i];
   if (!it) return;
-  const prevIt = list[i - 1];
-  const prev = !prevIt ? null : prevIt.kind === 'ride' ? rideTo(t, prevIt) : prevIt.kind === 'note' ? null : resolveItem(t, prevIt);
   const order = `<button class="dbtn" data-act="up" data-id="${it.id}" data-day="${day}">${ic('up')}위로</button><button class="dbtn" data-act="down" data-id="${it.id}" data-day="${day}">${ic('down')}아래로</button>`;
   if (it.kind === 'ride') {
     const [r, f, to] = rideRoute(t, it);
@@ -982,7 +980,7 @@ function itemDetail(t, day, id) {
       <div class="meta">${fmtD(day)} ${esc(it.time || '')} · ${esc(locName(f))} → ${esc(locName(to))}</div>
       <div class="meta">${[it.rideMin && '⏱ ' + minText(it.rideMin), it.cost && '💳 ' + money(it.cost, it.cur)].filter(Boolean).join(' · ')}</div>
       ${it.route ? `<div class="memo">🧭 ${esc(it.route)}</div>` : ''}${it.memo ? `<div class="memo">${esc(it.memo)}</div>` : ''}
-      <div class="dbtns">${to ? routeBtns(t, f, to, r[3]) : ''}
+      <div class="dbtns">
         <button class="dbtn wide" data-act="editRide" data-day="${day}" data-id="${it.id}">${ic('edit')}교통편 수정</button></div>
       <div class="dbtns" style="margin-top:0">${order}</div>
       ${attBlock(it, '티켓 · 예약 확인서')}`);
@@ -996,13 +994,13 @@ function itemDetail(t, day, id) {
     ${awardBadges(p)}
     <div class="meta">${[it.time && '🕘 ' + it.time, (mv || it.moveMin) && (mv ? mv[1] + ' ' + mv[2] : '이동') + ' ' + (it.moveMin ? minText(it.moveMin) : '')].filter(Boolean).join(' · ')}</div>
     ${it.memo ? `<div class="memo">${esc(it.memo)}</div>` : ''}${p.memo && !p.note ? `<div class="memo muted">${esc(p.memo)}</div>` : ''}
-    <div class="dbtns">${p.note ? '' : viewBtns(t, p)}${prev && hasLoc(prev) && !p.note ? routeBtns(t, prev, p, it.move) : ''}
+    <div class="dbtns">${p.note ? '' : viewBtns(t, p)}
       ${!p.note && (p.nameLocal || p.addressLocal) ? bigBtn(it.kind, it.refId).replace('dbtn pinkb', 'dbtn pinkb wide') : ''}
       ${(it.kind === 'place' || it.kind === 'stay') && p.id ? foodBtn(it.kind, p.id) : ''}
-      <button class="dbtn ${isPlace || isStay ? '' : 'wide'}" data-act="editItem" data-id="${it.id}">${ic('edit')}시간 · 이동 수정</button>
-      ${isPlace ? `<button class="dbtn" data-act="editPlace" data-id="${p.id}">${ic('pin')}장소 정보</button>` : ''}
-      ${isStay ? `<button class="dbtn" data-act="editStay" data-id="${p.id}">${ic('bed')}숙소 정보</button>` : ''}</div>
-    <div class="dbtns" style="margin-top:0">${order}</div>
+      ${isPlace ? `<button class="dbtn wide" data-act="editPlace" data-id="${p.id}">${ic('edit')}장소 정보 수정</button>` : ''}
+      ${isStay ? `<button class="dbtn wide" data-act="editStay" data-id="${p.id}">${ic('edit')}숙소 정보 수정</button>` : ''}
+      ${isPlace || isStay ? '' : `<button class="dbtn wide" data-act="editItem" data-id="${it.id}">${ic('edit')}메모 수정</button>`}</div>
+    <div class="dbtns" style="margin-top:0${isPlace || isStay ? ';grid-template-columns:1fr 1fr 1fr' : ''}">${isPlace || isStay ? `<button class="dbtn" data-act="editItem" data-id="${it.id}">🕘 시간 · 메모</button>` : ''}${order}</div>
     ${isPlace || isStay ? attBlock(p, isStay ? '예약 확인서' : '사진 · 메뉴판 · 예약 확인서') : p.note ? attBlock(it, '사진') : ''}`);
 }
 
@@ -1456,12 +1454,13 @@ const actions = {
   addItem: () => addItemSheet(curTrip, curDay),
   itemDetail: d => itemDetail(curTrip, curDay, d.id),
   rideDetail: d => itemDetail(curTrip, d.day, d.id),
-  pickPlace: d => { const it = addItem(sheetCtx.t, sheetCtx.day, 'place', d.id); itemForm(sheetCtx.t, sheetCtx.day, it); },
+  // 일정에 넣을 때 시간 창을 바로 띄우지 않음 (시간 · 이동은 나중에 "🕘 시간 · 메모"로, 안 적어도 됨)
+  pickPlace: d => { addItem(sheetCtx.t, sheetCtx.day, 'place', d.id); closeSheet(); toast('일정에 넣었어요'); },
   stayToDay: () => openSheet(`<h2 class="cute">어느 숙소?</h2>` + sheetCtx.t.stays.map(s => `<button class="pick" data-act="pickStay" data-id="${s.id}"><span class="tl-ic" data-i="${'bed'}">${ic('bed')}</span><span><b>${esc(s.name || s.nameLocal)}</b><small>${fmtD(s.checkIn)} – ${fmtD(s.checkOut)}</small></span></button>`).join('')),
-  pickStay: d => { const it = addItem(sheetCtx.t, sheetCtx.day, 'stay', d.id); itemForm(sheetCtx.t, sheetCtx.day, it); },
+  pickStay: d => { addItem(sheetCtx.t, sheetCtx.day, 'stay', d.id); closeSheet(); toast('일정에 넣었어요'); },
   noteToDay: () => { const it = addItem(sheetCtx.t, sheetCtx.day, 'note', '', ''); itemForm(sheetCtx.t, sheetCtx.day, it); },
   rideToDay: () => rideForm(sheetCtx.t, sheetCtx.day, null, false),
-  newPlaceToDay: () => { const { t, day } = sheetCtx; placeForm(t, null, np => { setTimeout(() => { const it = addItem(t, day, 'place', np.id); itemForm(t, day, it); }, 50); }); },
+  newPlaceToDay: () => { const { t, day } = sheetCtx; placeForm(t, null, np => { setTimeout(() => { addItem(t, day, 'place', np.id); toast('일정에도 넣었어요'); }, 50); }); },
   editItem: d => {
     const it = findIn(dayList(curTrip, curDay), d.id);
     if (!it) return;
