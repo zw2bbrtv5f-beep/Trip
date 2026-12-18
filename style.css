@@ -268,6 +268,7 @@ a.pick { color: inherit; }
 
 /* 아이콘 칸 색 — 종류마다 다른 부드러운 색 (핑크는 버튼 · 하트에만) */
 .tl-ic[data-i=fork] { background: #FDEBDD; color: #C2733A; }          /* 맛집: 살구 */
+.tl-ic[data-i=scooter] { background: #FFF1D2; color: #B07A12; }       /* 배달: 노랑 */
 .tl-ic[data-i=coffee] { background: #F2E7DB; color: #8C6146; }        /* 카페: 라떼 */
 .tl-ic[data-i=camera] { background: #E6F0FA; color: #4A6B95; }        /* 관광: 하늘 */
 .tl-ic[data-i=bag] { background: #EEE8F7; color: #6E5C9A; }           /* 쇼핑: 연보라 */

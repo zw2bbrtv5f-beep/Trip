@@ -7,7 +7,7 @@ const APP_NAME = 'ODI';
 const SRC = 'yjdtravel';
 
 // [값, 이모지, 이름, 선 아이콘]
-const CATS = [['food', '🍜', '맛집', 'fork'], ['sight', '📸', '관광', 'camera'], ['cafe', '☕', '카페', 'coffee'], ['shop', '🛍️', '쇼핑', 'bag'], ['etc', '📍', '기타', 'pin']];
+const CATS = [['food', '🍜', '맛집', 'fork'], ['deliv', '🛵', '배달', 'scooter'], ['sight', '📸', '관광', 'camera'], ['cafe', '☕', '카페', 'coffee'], ['shop', '🛍️', '쇼핑', 'bag'], ['etc', '📍', '기타', 'pin']];
 const MOVES = [['walk', '🚶', '도보'], ['transit', '🚇', '대중교통'], ['taxi', '🚕', '택시'], ['car', '🚗', '자동차']];
 const MICH = { m3: '⭐⭐⭐ 미슐랭 3스타', m2: '⭐⭐ 미슐랭 2스타', m1: '⭐ 미슐랭 1스타', bib: '😋 빕구르망', sel: '🍴 미슐랭 셀렉티드' };
 const BLUE = { b3: '🎀🎀🎀 블루리본 3개', b2: '🎀🎀 블루리본 2개', b1: '🎀 블루리본 1개' };
@@ -30,6 +30,7 @@ const ICONS = {
   coffee: '<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 2v3M12 2v3"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
   bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  scooter: '<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7.2"/><path d="M18 14.5 15.5 5H13"/><path d="M15 12H9.5a3.5 3.5 0 0 0-3.5 2.5"/><rect x="3" y="6" width="6" height="5" rx="1"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
   train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14"/><path d="M8 21l2-4M16 21l-2-4"/><path d="M9 14h.01M15 14h.01"/>',
@@ -215,6 +216,9 @@ function googleNearFood(p, city) {
     : `https://www.google.com/maps/search/?api=1&query=${enc('restaurants near ' + googleQ(p, city))}`;
 }
 const DIANPING = () => (appMode() ? 'dianping://' : 'https://m.dianping.com/');
+// 배달 가게: 지도 대신 현지어 이름을 복사해 메이퇀(美团) 검색창에 붙여넣게
+const isDeliv = p => !!p && p.cat === 'deliv';
+function meituanBtn(p) { return `<button class="dbtn wide pinkb" data-act="meituan" data-name="${esc(p.nameLocal || p.name || '')}">🛵 이름 복사하고 메이퇀 열기</button>`; }
 function foodBtn(kind, id) { return `<button class="dbtn wide" data-act="nearFood" data-kind="${kind}" data-id="${id}">🍜 주변 맛집 찾기</button>`; }
 function nearFoodSheet(t, p) {
   const a = `<a class="pick" href="${esc(amapNearFood(p, t.dest || ''))}" target="_blank" rel="noopener"><span class="tl-ic" data-i="${'map'}">${ic('map')}</span><span><b>AMAP 주변 맛집</b><small>중국에서 가장 정확해요 · 평점 · 거리순</small></span></a>`;
@@ -590,9 +594,9 @@ function placeDetail(t, p) {
     ${awardBadges(p)}
     <div class="meta">${[CAT[p.cat] ? CAT[p.cat][2] : '', p.area, p.hours && '🕘 ' + p.hours, p.cost && '💳 ' + p.cost].filter(Boolean).map(esc).join(' · ')}</div>
     ${p.memo ? `<div class="memo">${esc(p.memo)}</div>` : ''}
-    <div class="dbtns">${viewBtns(t, p)}${p.nameLocal ? bigBtn('place', p.id) : ''}
-      <button class="dbtn pinkb ${p.nameLocal ? '' : 'wide'}" data-act="placeToDay" data-id="${p.id}">${ic('calendar')}${inDays.length ? esc(inDays.join(', ')) : '일정에 넣기'}</button>
-      ${foodBtn('place', p.id)}
+    <div class="dbtns">${isDeliv(p) ? meituanBtn(p) : viewBtns(t, p) + (p.nameLocal ? bigBtn('place', p.id) : '')}
+      <button class="dbtn pinkb ${p.nameLocal && !isDeliv(p) ? '' : 'wide'}" data-act="placeToDay" data-id="${p.id}">${ic('calendar')}${inDays.length ? esc(inDays.join(', ')) : '일정에 넣기'}</button>
+      ${isDeliv(p) ? '' : foodBtn('place', p.id)}
       <button class="dbtn wide" data-act="editPlace" data-id="${p.id}">${ic('edit')}장소 정보 수정</button></div>
     ${attBlock(p, '사진 · 메뉴판 · 예약 확인서')}`);
 }
@@ -994,9 +998,9 @@ function itemDetail(t, day, id) {
     ${awardBadges(p)}
     <div class="meta">${[it.time && '🕘 ' + it.time, (mv || it.moveMin) && (mv ? mv[1] + ' ' + mv[2] : '이동') + ' ' + (it.moveMin ? minText(it.moveMin) : '')].filter(Boolean).join(' · ')}</div>
     ${it.memo ? `<div class="memo">${esc(it.memo)}</div>` : ''}${p.memo && !p.note ? `<div class="memo muted">${esc(p.memo)}</div>` : ''}
-    <div class="dbtns">${p.note ? '' : viewBtns(t, p)}
-      ${!p.note && (p.nameLocal || p.addressLocal) ? bigBtn(it.kind, it.refId).replace('dbtn pinkb', 'dbtn pinkb wide') : ''}
-      ${(it.kind === 'place' || it.kind === 'stay') && p.id ? foodBtn(it.kind, p.id) : ''}
+    <div class="dbtns">${p.note ? '' : isDeliv(p) ? meituanBtn(p) : viewBtns(t, p)}
+      ${!p.note && !isDeliv(p) && (p.nameLocal || p.addressLocal) ? bigBtn(it.kind, it.refId).replace('dbtn pinkb', 'dbtn pinkb wide') : ''}
+      ${(it.kind === 'place' || it.kind === 'stay') && p.id && !isDeliv(p) ? foodBtn(it.kind, p.id) : ''}
       ${isPlace ? `<button class="dbtn wide" data-act="editPlace" data-id="${p.id}">${ic('edit')}장소 정보 수정</button>` : ''}
       ${isStay ? `<button class="dbtn wide" data-act="editStay" data-id="${p.id}">${ic('edit')}숙소 정보 수정</button>` : ''}
       ${isPlace || isStay ? '' : `<button class="dbtn wide" data-act="editItem" data-id="${it.id}">${ic('edit')}메모 수정</button>`}</div>
@@ -1479,6 +1483,12 @@ const actions = {
   nearFood: d => {
     const p = d.kind === 'stay' ? findIn(curTrip.stays, d.id) : findIn(curTrip.places, d.id);
     if (p) nearFoodSheet(curTrip, p);
+  },
+  meituan: d => {
+    // 이름 복사를 기다리지 않고 바로 앱을 엶 (아이폰은 누른 순간에만 앱 열기를 허락함). imeituan:// 은 메이퇀 앱 주소(추정)
+    if (navigator.clipboard && d.name) navigator.clipboard.writeText(d.name).then(() => toast('이름을 복사했어요. 메이퇀 검색창에 붙여넣으세요')).catch(() => {});
+    if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) location.href = 'imeituan://';
+    else toast('이름을 복사했어요. 휴대폰 메이퇀에서 붙여넣으세요');
   },
   dianping: d => {
     // 아이폰은 누른 바로 그 순간에만 새 창을 허락해서, 복사를 기다리지 않고 바로 엶
