@@ -289,6 +289,11 @@ details.more summary::-webkit-details-marker { display: none; }
 details.more[open] summary { color: var(--pink-d); }
 .pick { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
 .pick .tl-ic { width: 36px; height: 36px; }
+/* 작은 그림 아이콘 (라·마 사이: 얇고 연한 갈색 테두리) */
+.tl-ic .ic.art { width: 30px; height: 30px; }
+.pick .tl-ic .ic.art { width: 27px; height: 27px; }
+.qi .ic.art { width: 31px; height: 31px; }
+.ic.art .o { stroke: #A8968A; stroke-width: .75; stroke-linejoin: round; stroke-linecap: round; }
 .pick small { color: var(--muted); display: block; }
 .search { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; margin-bottom: 10px; font-size: 16px; background: #FFFCF6; }
 .dbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 4px; }

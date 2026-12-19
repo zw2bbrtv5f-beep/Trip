@@ -57,6 +57,76 @@ const ICONS = {
 function ic(n, cls) {
   return `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.pin}</svg>`;
 }
+// 목록 · 고르기 창의 네모 아이콘(.tl-ic)용 작은 그림 아이콘 (32 x 32, 색 여러 개).
+// class="o" 는 얇고 연한 갈색 테두리(style.css .ic.art .o). 그림이 없는 아이콘은 선 아이콘 그대로
+const ART = {
+  plane: `<path class="o" d="M27.5 4.5c-1.3-1.3-3.6-.6-5 .8L18 9.8 7.5 6.6 5.4 8.7l8.4 5.4-4.3 4.6-3.8-.5-1.6 1.6 4.5 2.4 2.4 4.5 1.6-1.6-.5-3.8 4.6-4.3 5.4 8.4 2.1-2.1-3.2-10.5 4.5-4.5c1.4-1.4 2.1-3.7.8-5Z" fill="#fff"/>
+    <path d="M22.5 5.3 18 9.8l2.2 2.2 4.5-4.5c.8-.8 1.4-2 1.2-2.9-.9-.2-2.1.4-3.4 1.2Z" fill="#8FB3D9"/>
+    <path d="M7 27c1.2-.4 2.2-.4 3.2.2" stroke="#F2879E" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-dasharray=".1 2.6"/>`,
+  car: `<path class="o" d="M6 16l2.5-6.2A2 2 0 0 1 10.4 8.5h11.2a2 2 0 0 1 1.9 1.3L26 16v6.5a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1Z" fill="#F6C445"/>
+    <rect class="o" x="12.5" y="5" width="7" height="3.5" rx="1" fill="#fff"/>
+    <path d="M9.6 15.5l1.6-4.3a1 1 0 0 1 .9-.7h7.8a1 1 0 0 1 .9.7l1.6 4.3Z" fill="#CFE3F6"/>
+    <rect x="6" y="18" width="20" height="1.8" fill="#4A3B33" opacity=".75"/>
+    <circle cx="10.5" cy="23.5" r="2.8" fill="#4A3B33"/><circle cx="21.5" cy="23.5" r="2.8" fill="#4A3B33"/>
+    <circle cx="10.5" cy="23.5" r="1" fill="#ddd"/><circle cx="21.5" cy="23.5" r="1" fill="#ddd"/>`,
+  bed: `<path class="o" d="M7 27V8.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 25 8.5V27Z" fill="#9CC8A6"/>
+    <path class="o" d="M5 27h22" fill="none"/>
+    <g fill="#fff"><rect x="10" y="10" width="3.5" height="3.5" rx=".6"/><rect x="18.5" y="10" width="3.5" height="3.5" rx=".6"/><rect x="10" y="16" width="3.5" height="3.5" rx=".6"/><rect x="18.5" y="16" width="3.5" height="3.5" rx=".6"/></g>
+    <path d="M14 27v-4.5a2 2 0 0 1 4 0V27Z" fill="#C98A5E"/>
+    <path d="M16 3.2c.9-1 2.6-.4 2.6.9 0 1.2-1.7 2.2-2.6 2.8-.9-.6-2.6-1.6-2.6-2.8 0-1.3 1.7-1.9 2.6-.9Z" fill="#F2879E"/>`,
+  fork: `<path d="M10.5 3.5 14 13M15 3 16 13" stroke="#B07A4F" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M8.5 13c1.5-2.2 3.5-1 5 0s3.5 1.8 5 0 3.5-1 5 0" stroke="#F3C969" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path class="o" d="M4.5 14h23a11.5 11.5 0 0 1-23 0Z" fill="#E8825A"/>
+    <path d="M7 18.5h18" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 2.2" opacity=".8"/>
+    <path class="o" d="M11 25.5h10l-1 2.5h-8Z" fill="#C96641"/>`,
+  coffee: `<path d="M11 3.5c-1 1.3 1 2.2 0 3.5M15.5 3.5c-1 1.3 1 2.2 0 3.5" stroke="#C9B6A6" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <path class="o" d="M23 13.5h1.5a3.2 3.2 0 0 1 0 6.4H22" fill="none"/>
+    <path class="o" d="M5.5 10h18v8.5a7 7 0 0 1-7 7h-4a7 7 0 0 1-7-7Z" fill="#fff"/>
+    <path d="M6.5 11h16v2H6.5Z" fill="#A0704E"/>
+    <path d="M14.5 16.6c.7-.8 2-.3 2 .7 0 .9-1.3 1.7-2 2.1-.7-.4-2-1.2-2-2.1 0-1 1.3-1.5 2-.7Z" fill="#F2879E"/>
+    <path class="o" d="M3.5 27.5h22" fill="none"/>`,
+  camera: `<path class="o" d="M5 10.5a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2V24a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" fill="#8FB3D9"/>
+    <circle class="o" cx="16" cy="17" r="6" fill="#fff"/><circle cx="16" cy="17" r="3.6" fill="#4A6B95"/><circle cx="14.8" cy="15.8" r="1.1" fill="#fff"/>
+    <circle cx="23.5" cy="12" r="1.2" fill="#F2879E"/><rect x="7.5" y="11" width="3" height="1.6" rx=".6" fill="#fff" opacity=".8"/>`,
+  bag: `<path class="o" d="M11 11V8.5a5 5 0 0 1 10 0V11" fill="none"/>
+    <path class="o" d="M6.5 11h19l-1.3 15a1.5 1.5 0 0 1-1.5 1.4H9.3a1.5 1.5 0 0 1-1.5-1.4Z" fill="#B9A6E3"/>
+    <path d="M6.6 14h18.8" stroke="#fff" stroke-width="1.2" opacity=".6"/>
+    <path d="M16 19c1.1-1.3 3.3-.5 3.3 1.1 0 1.6-2.2 2.9-3.3 3.6-1.1-.7-3.3-2-3.3-3.6 0-1.6 2.2-2.4 3.3-1.1Z" fill="#F2879E"/>`,
+  scooter: `<rect class="o" x="3.5" y="8" width="9" height="8" rx="1.5" fill="#E86A5C"/><path d="M5.5 11h5" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+    <path class="o" d="M21 6h3l2.5 12" fill="none"/>
+    <path class="o" d="M6 21a5 5 0 0 1 5-4h7.5l2-5H26v6a3 3 0 0 1-3 3Z" fill="#F2A541"/>
+    <circle class="o" cx="9" cy="23.5" r="3" fill="#4A3B33"/><circle class="o" cx="24" cy="23.5" r="3" fill="#4A3B33"/>
+    <circle cx="9" cy="23.5" r="1" fill="#ddd"/><circle cx="24" cy="23.5" r="1" fill="#ddd"/>`,
+  train: `<path class="o" d="M8 22V9a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v13a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="#fff"/>
+    <path d="M10 9.5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v4H10Z" fill="#8FB3D9"/>
+    <rect x="8" y="16" width="16" height="2.4" fill="#F2879E"/>
+    <circle cx="11.5" cy="20.8" r="1.1" fill="#F3C969"/><circle cx="20.5" cy="20.8" r="1.1" fill="#F3C969"/>
+    <path class="o" d="M11 24l-2.5 4M21 24l2.5 4M7 28h18" fill="none"/>`,
+  walk: `<path class="o" d="M9 15.5c-2.4 0-3.5-2.6-3.5-5.2S6.8 5 9 5s3.3 2.7 3 5.3c-.3 2.7-1 5.2-3 5.2Z" fill="#8FB3D9"/>
+    <ellipse class="o" cx="9.3" cy="18.6" rx="2.3" ry="1.8" fill="#8FB3D9"/>
+    <path class="o" d="M22 22.5c-2.4 0-3.5-2.6-3.5-5.2S19.8 12 22 12s3.3 2.7 3 5.3c-.3 2.7-1 5.2-3 5.2Z" fill="#F7A9B8"/>
+    <ellipse class="o" cx="22.3" cy="25.6" rx="2.3" ry="1.8" fill="#F7A9B8"/>`,
+  note: `<path class="o" d="M7 5.5a1.5 1.5 0 0 1 1.5-1.5H19l6 6v16.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 7 26.5Z" fill="#FFF7E0"/>
+    <path class="o" d="M19 4v6h6" fill="#F3E3B8"/>
+    <path d="M10.5 15h11M10.5 19h11M10.5 23h7" stroke="#C9B9A6" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="11" cy="9" r="2" fill="#F2879E"/>`,
+  pin: `<ellipse cx="16" cy="28" rx="5" ry="1.6" fill="#4A3B33" opacity=".15"/>
+    <path class="o" d="M16 27.5s-9-8-9-14.5a9 9 0 0 1 18 0c0 6.5-9 14.5-9 14.5Z" fill="#F2879E"/>
+    <circle cx="16" cy="13" r="3.6" fill="#fff"/>`,
+  // 첫 화면 바로가기 · 준비물 카드용
+  calendar: `<rect class="o" x="5" y="7" width="22" height="20" rx="3" fill="#fff"/>
+    <path class="o" d="M5 10a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v3H5Z" fill="#8FB3D9"/>
+    <rect x="10" y="4.5" width="2" height="5" rx="1" fill="#4A6B95"/><rect x="20" y="4.5" width="2" height="5" rx="1" fill="#4A6B95"/>
+    <g fill="#D9E6F3"><circle cx="10" cy="17.5" r="1.3"/><circle cx="16" cy="17.5" r="1.3"/><circle cx="22" cy="17.5" r="1.3"/><circle cx="10" cy="22.5" r="1.3"/><circle cx="16" cy="22.5" r="1.3"/></g>
+    <path d="M22 21c.8-.9 2.4-.4 2.4.8 0 1.1-1.6 2-2.4 2.6-.8-.6-2.4-1.5-2.4-2.6 0-1.2 1.6-1.7 2.4-.8Z" fill="#F2879E"/>`,
+  suitcase: `<path class="o" d="M12 9V6.5A1.5 1.5 0 0 1 13.5 5h5A1.5 1.5 0 0 1 20 6.5V9" fill="none"/>
+    <rect class="o" x="5" y="9" width="22" height="17" rx="3.5" fill="#F7A9B8"/>
+    <path d="M11 9v17M21 9v17" stroke="#E7899D" stroke-width="1.6"/>
+    <circle cx="9" cy="27.5" r="1.4" fill="#4A3B33"/><circle cx="23" cy="27.5" r="1.4" fill="#4A3B33"/>
+    <rect x="13" y="13" width="6" height="4" rx="1" fill="#FFF7E0"/>
+    <path d="M16 20.3c.7-.8 2-.3 2 .7 0 .9-1.3 1.7-2 2.1-.7-.4-2-1.2-2-2.1 0-1 1.3-1.5 2-.7Z" fill="#fff"/>`,
+};
+const tic = n => ART[n] ? `<svg class="ic art" viewBox="0 0 32 32" aria-hidden="true">${ART[n]}</svg>` : ic(n);
 const catIcon = c => (CAT[c] ? CAT[c][3] : 'pin');
 const rideIcon = m => ({ car: 'car', transit: 'train', walk: 'walk' }[(RIDE[m] || RIDES[RIDES.length - 1])[3]]);
 
@@ -223,9 +293,9 @@ const isDeliv = p => !!p && p.cat === 'deliv';
 function meituanBtn(p) { return `<button class="dbtn wide pinkb" data-act="meituan" data-name="${esc(p.nameLocal || p.name || '')}">🛵 이름 복사하고 메이퇀 열기</button>`; }
 function foodBtn(kind, id) { return `<button class="dbtn wide" data-act="nearFood" data-kind="${kind}" data-id="${id}">🍜 주변 맛집 찾기</button>`; }
 function nearFoodSheet(t, p) {
-  const a = `<a class="pick" href="${esc(amapNearFood(p, t.dest || ''))}" target="_blank" rel="noopener"><span class="tl-ic" data-i="${'map'}">${ic('map')}</span><span><b>AMAP 주변 맛집</b><small>중국에서 가장 정확해요 · 평점 · 거리순</small></span></a>`;
-  const g = `<a class="pick" href="${esc(googleNearFood(p, t.dest || ''))}" target="_blank" rel="noopener"><span class="tl-ic" data-i="${'map'}">${ic('map')}</span><span><b>구글맵 주변 맛집</b><small>중국 밖 여행에서 쓰기 좋아요 · 리뷰</small></span></a>`;
-  const dp = t.mapPref === 'amap' ? `<button class="pick" data-act="dianping" data-name="${esc(qName(p))}"><span class="tl-ic" data-i="${'fork'}">${ic('fork')}</span><span><b>따중디엔핑 (大众点评)</b><small>"${esc(qName(p))}" 이름을 복사하고 열어요 → 검색창에 붙여넣기</small></span></button>` : '';
+  const a = `<a class="pick" href="${esc(amapNearFood(p, t.dest || ''))}" target="_blank" rel="noopener"><span class="tl-ic" data-i="${'map'}">${tic('map')}</span><span><b>AMAP 주변 맛집</b><small>중국에서 가장 정확해요 · 평점 · 거리순</small></span></a>`;
+  const g = `<a class="pick" href="${esc(googleNearFood(p, t.dest || ''))}" target="_blank" rel="noopener"><span class="tl-ic" data-i="${'map'}">${tic('map')}</span><span><b>구글맵 주변 맛집</b><small>중국 밖 여행에서 쓰기 좋아요 · 리뷰</small></span></a>`;
+  const dp = t.mapPref === 'amap' ? `<button class="pick" data-act="dianping" data-name="${esc(qName(p))}"><span class="tl-ic" data-i="${'fork'}">${tic('fork')}</span><span><b>따중디엔핑 (大众点评)</b><small>"${esc(qName(p))}" 이름을 복사하고 열어요 → 검색창에 붙여넣기</small></span></button>` : '';
   openSheet(`<h2 class="cute">${esc(p.name || p.nameLocal)} 주변 맛집</h2>
     ${ll(p) ? '' : '<p class="hint">좌표가 없어서 이름으로 찾아요. 지도 링크를 넣어 두면 더 정확해요.</p>'}
     ${t.mapPref === 'amap' ? a + dp + g : g + a}
@@ -834,7 +904,7 @@ function addItemSheet(t, day) {
     const ql = (q || '').toLowerCase();
     const places = t.places.filter(p => !ql || [p.name, p.nameLocal, p.area, p.memo].join(' ').toLowerCase().includes(ql))
       .sort((a, b) => (used.has(a.id) - used.has(b.id)) || ((b.must ? 1 : 0) - (a.must ? 1 : 0)));
-    return places.map(p => `<button class="pick" data-act="pickPlace" data-id="${p.id}"><span class="tl-ic" data-i="${catIcon(p.cat)}">${ic(catIcon(p.cat))}</span>
+    return places.map(p => `<button class="pick" data-act="pickPlace" data-id="${p.id}"><span class="tl-ic" data-i="${catIcon(p.cat)}">${tic(catIcon(p.cat))}</span>
       <span><b>${esc(p.name || p.nameLocal)}</b>${p.must ? ' ♥' : ''}<small>${esc(p.nameLocal && p.name ? p.nameLocal : '')} ${used.has(p.id) ? '· ' + esc(placeDays(t, p.id).join(', ')) + '에 있음' : ''}</small></span></button>`).join('')
       || '<p class="hint">장소 목록이 비어 있어요. 위의 "새 장소"로 넣어 주세요.</p>';
   };
@@ -852,7 +922,7 @@ function addItemSheet(t, day) {
 function tlRow({ icon, title, sub, tag, cls, act, id, day, extra, chip }) {
   return `<div class="tl-row"><span class="tl-dot"></span>
     <div class="tl-card ${cls || ''}" data-act="${act}" data-id="${id}"${day ? ` data-day="${day}"` : ''}>
-      <div class="tl-ic" data-i="${icon}">${ic(icon)}</div>
+      <div class="tl-ic" data-i="${icon}">${tic(icon)}</div>
       <div class="tl-body"><div class="tl-title"><span class="n">${title}</span>${tag ? `<span class="badge ${tag[1] || ''}">${esc(tag[0])}</span>` : ''}</div>
         ${sub ? `<div class="tl-sub">${sub}</div>` : ''}${extra || ''}</div>
       ${chip || ''}<span class="chev">${ic('right')}</span></div></div>`;
@@ -1093,7 +1163,7 @@ function renderPlaces(t) {
     const inDays = placeDays(t, p.id);
     const dist = base ? (far(p) < Infinity ? distText(far(p)) : '거리 모름 (좌표 없음)') : '';
     return `<div class="tl-card" style="margin-bottom:10px" data-act="placeDetail" data-id="${p.id}">
-      <div class="tl-ic" data-i="${catIcon(p.cat)}">${ic(catIcon(p.cat))}</div>
+      <div class="tl-ic" data-i="${catIcon(p.cat)}">${tic(catIcon(p.cat))}</div>
       <div class="tl-body"><div class="tl-title"><span class="n">${esc(p.name || p.nameLocal)}</span>${inDays.length ? `<span class="badge sky">${esc(inDays[0])}</span>` : ''}</div>
         <div class="tl-sub">${esc([p.nameLocal && p.name ? p.nameLocal : '', p.area].filter(Boolean).join(' · '))}</div>${dist ? `<div class="tl-sub dist">📍 ${esc(dist)}</div>` : ''}${awardBadges(p)}</div>
       <button class="heart-btn ${p.must ? 'on' : ''}" data-act="heart" data-id="${p.id}" aria-label="꼭 가기">${ic('heart', p.must ? 'fill' : '')}</button></div>`;
@@ -1124,7 +1194,7 @@ function renderBook(t) {
   rows.sort((a, b) => a.k.localeCompare(b.k));
   // 맨 위 준비물 카드 (진행 막대) → 누르면 준비물 화면
   const pk = t.packing, pd = pk.filter(x => x.done).length, pp = pk.length ? Math.round(pd / pk.length * 100) : 0;
-  const pack = `<a class="card pack-link" href="#/trip/${t.id}/pack"><span class="qi" data-q="pack">${ic('check')}</span>
+  const pack = `<a class="card pack-link" href="#/trip/${t.id}/pack"><span class="qi" data-q="pack">${tic('suitcase')}</span>
     <span class="pack-link-b"><b>준비물</b><span class="meta">${pk.length ? (pd === pk.length ? '다 챙겼어요! 🎉' : `${pd} / ${pk.length} 챙김`) : '챙길 것을 적어 두세요'}</span>
       ${pk.length ? `<span class="pack-bar"><i style="width:${pp}%"></i></span>` : ''}</span><span class="chev">${ic('right')}</span></a>`;
   return pack + (rows.length ? `<div class="tl">${rows.map(r => r.h).join('')}</div>`
@@ -1222,9 +1292,9 @@ function settingsSheet() {
       <button class="chip ${s.openMode === 'app' ? 'on' : ''}" data-act="openMode" data-v="app">지도 앱 바로 열기</button></div>
     <div class="hint" style="margin-top:4px">지도 앱으로 안 넘어가면 "지도 앱 바로 열기"로 바꿔 보세요.</div>
     <div class="set-label">받기 · 백업</div>
-    <button class="pick" data-act="pasteLink"><span class="tl-ic" data-i="${'share'}">${ic('share')}</span><span><b>받은 링크 붙여넣기</b><small>카톡으로 받은 여행 링크</small></span></button>
-    <button class="pick" data-act="importFile"><span class="tl-ic" data-i="${'note'}">${ic('note')}</span><span><b>파일에서 불러오기</b><small>받은 여행 파일 · 백업 파일</small></span></button>
-    ${db.trips.length ? `<button class="pick" data-act="backup"><span class="tl-ic" data-i="${'wallet'}">${ic('wallet')}</span><span><b>전체 백업 파일 만들기</b><small>기록 · 사진은 이 휴대폰에만 있어요. 가끔 백업해 두세요</small></span></button>` : ''}
+    <button class="pick" data-act="pasteLink"><span class="tl-ic" data-i="${'share'}">${tic('share')}</span><span><b>받은 링크 붙여넣기</b><small>카톡으로 받은 여행 링크</small></span></button>
+    <button class="pick" data-act="importFile"><span class="tl-ic" data-i="${'note'}">${tic('note')}</span><span><b>파일에서 불러오기</b><small>받은 여행 파일 · 백업 파일</small></span></button>
+    ${db.trips.length ? `<button class="pick" data-act="backup"><span class="tl-ic" data-i="${'wallet'}">${tic('wallet')}</span><span><b>전체 백업 파일 만들기</b><small>기록 · 사진은 이 휴대폰에만 있어요. 가끔 백업해 두세요</small></span></button>` : ''}
     <div class="hint" id="ph-usage"></div>
     ${curTrip ? `<div class="set-label">이 여행</div>
       <div class="dbtns" style="margin-top:0"><button class="dbtn" data-act="setCover">${ic('camera')}${curTrip.cover ? '표지 사진 바꾸기' : '표지 사진 넣기'}</button>
@@ -1296,10 +1366,10 @@ function renderHome() {
         <div class="home-date">${homeRange(next)}</div>
         <div class="home-row">${homeDday(next) ? `<span class="dday">${homeDday(next)}</span>` : ''}${next.dest ? `<span class="home-dest">📍 ${esc(next.dest)}</span>` : ''}</div></div></div>
     <div class="quick">
-      <button data-act="homeGo" data-id="${next.id}" data-to="plan"><span class="qi" data-q="plan">${ic('calendar')}</span>일정</button>
-      <button data-act="homeGo" data-id="${next.id}" data-to="book"><span class="qi" data-q="stay">${ic('bed')}</span>숙소</button>
-      <button data-act="homeGo" data-id="${next.id}" data-to="food"><span class="qi" data-q="food">${ic('fork')}</span>맛집</button>
-      <button data-act="homeGo" data-id="${next.id}" data-to="pack"><span class="qi" data-q="pack">${ic('check')}</span>준비물</button></div>`
+      <button data-act="homeGo" data-id="${next.id}" data-to="plan"><span class="qi" data-q="plan">${tic('calendar')}</span>일정</button>
+      <button data-act="homeGo" data-id="${next.id}" data-to="book"><span class="qi" data-q="stay">${tic('bed')}</span>숙소</button>
+      <button data-act="homeGo" data-id="${next.id}" data-to="food"><span class="qi" data-q="food">${tic('fork')}</span>맛집</button>
+      <button data-act="homeGo" data-id="${next.id}" data-to="pack"><span class="qi" data-q="pack">${tic('suitcase')}</span>준비물</button></div>`
     : `<div class="home-card" data-act="newTrip"><div class="home-cover">${COVER}</div>
       <div class="home-info"><div class="home-title cute"><span>${past.length ? '다음 여행을 만들어 볼까요?' : '첫 여행을 만들어 볼까요?'}</span></div><div class="home-date">아래 ＋ 를 눌러 시작해요</div></div></div>
     ${past.length ? '' : '<button class="linkbtn" data-act="sample">예시 여행 구경하기</button>'}`;
@@ -1577,9 +1647,9 @@ const actions = {
     if (!$('#sheet-wrap').hidden) placeDetail(curTrip, p);
   },
   newBooking: () => openSheet(`<h2 class="cute">무엇을 넣을까요?</h2>
-      <button class="pick" data-act="newFlightGo"><span class="tl-ic" data-i="${'plane'}">${ic('plane')}</span><span><b>항공권</b><small>편명 · 공항 · 시간</small></span></button>
-      <button class="pick" data-act="newRide"><span class="tl-ic" data-i="${'train'}">${ic('train')}</span><span><b>교통편</b><small>공항 ↔ 호텔, 기차, 지하철, 택시</small></span></button>
-      <button class="pick" data-act="newStayGo"><span class="tl-ic" data-i="${'bed'}">${ic('bed')}</span><span><b>숙소</b><small>호텔 · 체크인 · 주소</small></span></button>`),
+      <button class="pick" data-act="newFlightGo"><span class="tl-ic" data-i="${'plane'}">${tic('plane')}</span><span><b>항공권</b><small>편명 · 공항 · 시간</small></span></button>
+      <button class="pick" data-act="newRide"><span class="tl-ic" data-i="${'train'}">${tic('train')}</span><span><b>교통편</b><small>공항 ↔ 호텔, 기차, 지하철, 택시</small></span></button>
+      <button class="pick" data-act="newStayGo"><span class="tl-ic" data-i="${'bed'}">${tic('bed')}</span><span><b>숙소</b><small>호텔 · 체크인 · 주소</small></span></button>`),
   newFlightGo: () => flightForm(curTrip, null),
   newStayGo: () => stayForm(curTrip, null),
   newRide: () => rideForm(curTrip, curDay, null, true),
@@ -1594,7 +1664,7 @@ const actions = {
   rideDetail: d => itemDetail(curTrip, d.day, d.id),
   // 일정에 넣을 때 시간 창을 바로 띄우지 않음 (시간 · 이동은 나중에 "🕘 시간 · 메모"로, 안 적어도 됨)
   pickPlace: d => { addItem(sheetCtx.t, sheetCtx.day, 'place', d.id); closeSheet(); toast('일정에 넣었어요'); },
-  stayToDay: () => openSheet(`<h2 class="cute">어느 숙소?</h2>` + sheetCtx.t.stays.map(s => `<button class="pick" data-act="pickStay" data-id="${s.id}"><span class="tl-ic" data-i="${'bed'}">${ic('bed')}</span><span><b>${esc(s.name || s.nameLocal)}</b><small>${fmtD(s.checkIn)} – ${fmtD(s.checkOut)}</small></span></button>`).join('')),
+  stayToDay: () => openSheet(`<h2 class="cute">어느 숙소?</h2>` + sheetCtx.t.stays.map(s => `<button class="pick" data-act="pickStay" data-id="${s.id}"><span class="tl-ic" data-i="${'bed'}">${tic('bed')}</span><span><b>${esc(s.name || s.nameLocal)}</b><small>${fmtD(s.checkIn)} – ${fmtD(s.checkOut)}</small></span></button>`).join('')),
   pickStay: d => { addItem(sheetCtx.t, sheetCtx.day, 'stay', d.id); closeSheet(); toast('일정에 넣었어요'); },
   noteToDay: () => { const it = addItem(sheetCtx.t, sheetCtx.day, 'note', '', ''); itemForm(sheetCtx.t, sheetCtx.day, it); },
   rideToDay: () => rideForm(sheetCtx.t, sheetCtx.day, null, false),
@@ -1609,7 +1679,7 @@ const actions = {
   placeToDay: d => {
     const t = curTrip, days = tripDays(t);
     if (!days.length) { toast('먼저 여행 날짜를 넣어 주세요'); return; }
-    openSheet(`<h2 class="cute">며칠째에 넣을까요?</h2>${days.map((x, i) => `<button class="pick" data-act="placeToDayGo" data-id="${d.id}" data-day="${x}"><span class="tl-ic" data-i="${'calendar'}">${ic('calendar')}</span><span><b>${i + 1}일차</b><small>${fmtD(x)} · 일정 ${dayList(t, x).length}개</small></span></button>`).join('')}`);
+    openSheet(`<h2 class="cute">며칠째에 넣을까요?</h2>${days.map((x, i) => `<button class="pick" data-act="placeToDayGo" data-id="${d.id}" data-day="${x}"><span class="tl-ic" data-i="${'calendar'}">${tic('calendar')}</span><span><b>${i + 1}일차</b><small>${fmtD(x)} · 일정 ${dayList(t, x).length}개</small></span></button>`).join('')}`);
   },
   placeToDayGo: d => { closeSheet(); addItem(curTrip, d.day, 'place', d.id); toast(fmtD(d.day) + ' 일정에 넣었어요'); },
   filter: d => { placeFilter = d.f; render(); },
