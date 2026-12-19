@@ -1679,9 +1679,24 @@ const actions = {
   placeToDay: d => {
     const t = curTrip, days = tripDays(t);
     if (!days.length) { toast('먼저 여행 날짜를 넣어 주세요'); return; }
-    openSheet(`<h2 class="cute">며칠째에 넣을까요?</h2>${days.map((x, i) => `<button class="pick" data-act="placeToDayGo" data-id="${d.id}" data-day="${x}"><span class="tl-ic" data-i="${'calendar'}">${tic('calendar')}</span><span><b>${i + 1}일차</b><small>${fmtD(x)} · 일정 ${dayList(t, x).length}개</small></span></button>`).join('')}`);
+    // 이미 들어 있는 날은 표시하고, 다시 누르면 그날에서 뺌 (2일차 → 3일차로 옮길 때: 2일차 눌러 빼고 3일차 누르기)
+    openSheet(`<h2 class="cute">며칠째에 넣을까요?</h2><p class="hint">들어 있는 날을 다시 누르면 그날에서 빠져요.</p>${days.map((x, i) => {
+      const has = dayList(t, x).some(it => it.kind === 'place' && it.refId === d.id);
+      return `<button class="pick ${has ? 'in-day' : ''}" data-act="placeToDayGo" data-id="${d.id}" data-day="${x}"><span class="tl-ic" data-i="${'calendar'}">${tic('calendar')}</span><span style="flex:1"><b>${i + 1}일차</b><small>${fmtD(x)} · 일정 ${dayList(t, x).length}개</small></span>${has ? '<span class="in-day-tag">✓ 들어 있음 · 빼기</span>' : ''}</button>`;
+    }).join('')}`);
   },
-  placeToDayGo: d => { closeSheet(); addItem(curTrip, d.day, 'place', d.id); toast(fmtD(d.day) + ' 일정에 넣었어요'); },
+  placeToDayGo: d => {
+    const t = curTrip, list = dayList(t, d.day), mine = list.filter(it => it.kind === 'place' && it.refId === d.id);
+    if (mine.length) {
+      if (mine.some(it => it.time || it.memo || (it.att && it.att.length)) && !confirm('이날 적어 둔 시간 · 메모도 같이 지워져요. 뺄까요?')) return;
+      t.days[d.day] = list.filter(it => !mine.includes(it));
+      save(); render(); cleanupPhotos();
+      toast(fmtD(d.day) + ' 일정에서 뺐어요');
+      actions.placeToDay(d); // 고르기 창은 그대로 열어 둠 → 바로 다른 날 고르기
+      return;
+    }
+    closeSheet(); addItem(t, d.day, 'place', d.id); toast(fmtD(d.day) + ' 일정에 넣었어요');
+  },
   filter: d => { placeFilter = d.f; render(); },
   placeSort: d => { placeSort = placeSort === d.id ? '' : d.id; render(); },
   nearFood: d => {
