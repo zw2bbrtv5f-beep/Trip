@@ -1032,7 +1032,8 @@ function renderPack(t) {
         <button class="pack-ed" data-act="packEdit" data-id="${x.id}" aria-label="고치기">${ic('edit')}</button></div>`).join('')}</div>`;
   }).join('');
   const missing = Object.values(PACK_PRESET).flat().filter(n => !all.some(x => x.name === n)).length;
-  return `<div class="card pack-top"><div class="row"><b class="cute">${all.length ? (done === all.length ? '다 챙겼어요! 🎉' : `${done} / ${all.length} 챙김`) : '준비물'}</b><span class="spacer"></span><span class="meta">${pct}%</span></div>
+  return `<a class="back-link" href="#/trip/${t.id}/book">${ic('back')}예약으로</a>
+    <div class="card pack-top"><div class="row"><b class="cute">${all.length ? (done === all.length ? '다 챙겼어요! 🎉' : `${done} / ${all.length} 챙김`) : '준비물'}</b><span class="spacer"></span><span class="meta">${pct}%</span></div>
       <div class="pack-bar"><i style="width:${pct}%"></i></div></div>
     ${all.length ? groups : `<div class="empty">챙길 것을 모아 두는 곳이에요.<br>추천 목록으로 시작하거나 아래 ＋ 로 하나씩 넣어요.</div>`}
     ${missing ? `<button class="btn block ${all.length ? 'ghost' : 'primary'}" data-act="packPreset">🧳 중국 여행 추천 목록 넣기${all.length ? ` (없는 것 ${missing}개만)` : ''}</button>` : ''}
@@ -1102,8 +1103,13 @@ function renderBook(t) {
       title: esc(s.name || s.nameLocal), sub: esc(fmtD(s.checkIn) + ' – ' + fmtD(s.checkOut)) }) });
   });
   rows.sort((a, b) => a.k.localeCompare(b.k));
-  return rows.length ? `<div class="tl">${rows.map(r => r.h).join('')}</div>`
-    : '<div class="empty">항공권 · 교통편(공항 ↔ 호텔, 기차 등) · 숙소를 넣는 곳이에요.<br>아래 ＋ 로 넣어 보세요.</div>';
+  // 맨 위 준비물 카드 (진행 막대) → 누르면 준비물 화면
+  const pk = t.packing, pd = pk.filter(x => x.done).length, pp = pk.length ? Math.round(pd / pk.length * 100) : 0;
+  const pack = `<a class="card pack-link" href="#/trip/${t.id}/pack"><span class="qi" data-q="pack">${ic('check')}</span>
+    <span class="pack-link-b"><b>준비물</b><span class="meta">${pk.length ? (pd === pk.length ? '다 챙겼어요! 🎉' : `${pd} / ${pk.length} 챙김`) : '챙길 것을 적어 두세요'}</span>
+      ${pk.length ? `<span class="pack-bar"><i style="width:${pp}%"></i></span>` : ''}</span><span class="chev">${ic('right')}</span></a>`;
+  return pack + (rows.length ? `<div class="tl">${rows.map(r => r.h).join('')}</div>`
+    : '<div class="empty">항공권 · 교통편(공항 ↔ 호텔, 기차 등) · 숙소를 넣는 곳이에요.<br>아래 ＋ 로 넣어 보세요.</div>');
 }
 
 /* ---------- 경비 ---------- */
@@ -1345,7 +1351,8 @@ function renderTrip(t, tab, day) {
   else if (tab === 'pack') content = renderPack(t);
   else { tab = 'plan'; content = renderPlan(t, day); }
   const plusAct = { plan: 'addItem', places: 'newPlace', book: 'newBooking', money: 'newExpense', pack: 'newPack' }[tab];
-  const tabA = (k, icon, label) => `<a href="#/trip/${t.id}/${k}" class="${tab === k ? 'on' : ''}">${ic(icon)}<span>${label}</span></a>`;
+  // 준비물 화면은 예약 탭 안에 있으므로 아래 탭은 '예약'을 켜 둠
+  const tabA = (k, icon, label) => `<a href="#/trip/${t.id}/${k}" class="${tab === k || (tab === 'pack' && k === 'book') ? 'on' : ''}">${ic(icon)}<span>${label}</span></a>`;
   $('#app').className = '';
   $('#app').innerHTML = `<header class="top"><button class="icbtn" data-act="home" aria-label="처음으로">${ic('back')}</button>
       <button class="top-title" data-act="editTrip"><span class="cute">${esc(t.title)}</span> <small>▾</small><span class="sub">${tripRange(t)}</span></button>
@@ -1354,7 +1361,7 @@ function renderTrip(t, tab, day) {
     <main>${content}</main>
     <nav class="tabs">${tabA('plan', 'calendar', '일정')}${tabA('places', 'pin', '장소')}
       <button class="tab-plus" data-act="${plusAct}" aria-label="추가">${ic('plus')}</button>
-      ${tabA('book', 'ticket', '예약')}${tabA('pack', 'check', '준비')}${tabA('money', 'wallet', '경비')}</nav>`;
+      ${tabA('book', 'ticket', '예약')}${tabA('money', 'wallet', '경비')}</nav>`;
   fillThumbs($('#app'));
   if (tab === 'plan') { const on = document.querySelector('#days .dchip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); if ($('#wx')) fillWeather(t, $('#wx').dataset.day); }
   if (tab === 'pack' && $('#pack-memo')) {

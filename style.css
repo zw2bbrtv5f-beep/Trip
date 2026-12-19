@@ -220,12 +220,17 @@ main { padding: 6px 16px calc(var(--safe-b) + 100px); max-width: 720px; margin: 
 .tabs a.on { color: var(--pink-d); font-weight: 700; }
 .tab-plus { width: 54px; height: 54px; margin: -22px 6px 0; border: 4px solid var(--bg); border-radius: 50%; background: var(--pink); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(242, 135, 158, .45); flex: none; }
 .tab-plus .ic { width: 26px; height: 26px; stroke-width: 2.4; }
-/* 6칸(왼쪽 일정·장소 2칸 / ＋ / 오른쪽 예약·준비·경비 3칸): 왼쪽 칸을 1.5배로 해서 양쪽 합이 같게 → ＋가 화면 정가운데 */
-.tabs { display: grid; grid-template-columns: 1.5fr 1.5fr 58px 1fr 1fr 1fr; }
-.tabs .tab-plus { margin: -22px auto 0; }
-.tabs a { min-width: 0; }
+.tabs a { min-width: 0; } /* 준비물은 예약 탭 맨 위 카드로 옮겨서 아래 탭은 다시 5칸 */
 /* 준비물 */
 .pack-top { margin-bottom: 4px; }
+.pack-link { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pack-link .qi { width: 40px; height: 40px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex: none; }
+.pack-link-b { flex: 1; min-width: 0; display: block; }
+.pack-link-b b, .pack-link-b .meta { display: block; }
+.pack-link-b .meta { margin-top: 1px; }
+.pack-link-b .pack-bar { display: block; margin-top: 6px; height: 6px; }
+.back-link { display: inline-flex; align-items: center; gap: 2px; color: var(--muted); font-size: 13px; padding: 4px 4px 10px 0; }
+.back-link .ic { width: 18px; height: 18px; }
 .pack-bar { height: 8px; border-radius: 8px; background: #F3EDE4; margin-top: 8px; overflow: hidden; }
 .pack-bar i { display: block; height: 100%; background: var(--pink); border-radius: 8px; transition: width .25s; }
 .section-title small { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 4px; }
