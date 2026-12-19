@@ -1,5 +1,5 @@
 /* 오프라인용: 앱 파일을 휴대폰에 저장해 두고, 인터넷이 안 될 때 저장본으로 연다 */
-const CACHE = 'yjd-travel-v23'; // 글꼴(fonts/)은 처음 열 때 받아서 함께 저장됨
+const CACHE = 'yjd-travel-v25'; // 글꼴(fonts/)은 처음 열 때 받아서 함께 저장됨
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest',
   './icons/odi-180.png', './icons/odi-192.png', './icons/odi-512.png'];
 

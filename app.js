@@ -498,8 +498,27 @@ function openForm({ title, fields, more = [], values = {}, onSave, onDelete, top
     inp.value = off ? '' : b.dataset.chipval;
     inp.dispatchEvent(new Event('change'));
   });
+  // PC 한글 입력: 마지막 글자가 아직 '조합 중'일 때 저장하면 그 글자가 빠짐 (예: 하이디라오 → 하이디라)
+  // → 조합 중 Enter는 조합이 끝난 뒤 저장하고, 저장할 때는 칸을 빠져나와 조합을 끝낸 다음 값을 읽음
+  let composing = false, wantSubmit = false;
+  const submitNow = () => (form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })));
+  form.addEventListener('compositionstart', () => { composing = true; });
+  form.addEventListener('compositionend', () => {
+    composing = false;
+    if (wantSubmit) { wantSubmit = false; setTimeout(submitNow, 0); }
+  });
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229 || composing) && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); wantSubmit = true; }
+  });
   form.onsubmit = e => {
     e.preventDefault();
+    const ae = document.activeElement;
+    if (ae && form.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && !form.dataset.settled) {
+      ae.blur(); // 조합 중인 글자를 확정시킴
+      form.dataset.settled = '1';
+      setTimeout(() => { submitNow(); delete form.dataset.settled; }, 30);
+      return;
+    }
     const out = {};
     flat(fields.concat(more)).forEach(f => {
       const el = form.elements[f.key];
@@ -1225,10 +1244,10 @@ function shareSheet() {
   sharePrep = ids.length ? exportPhotos(ids) : Promise.resolve([]);
   openSheet(`<h2 class="cute">남편에게 보내기 💌</h2>
     <p class="hint">일정을 다 짠 뒤 보내 주세요. 고친 뒤 다시 보내면 받은 쪽도 새 내용으로 바뀌어요.</p>
-    <button class="btn primary block" data-act="shareLink">링크로 보내기 (카톡 등)</button>
+    <button class="btn primary block" data-act="shareLink">${isPhone() ? '링크로 보내기 (카톡 등)' : '링크 복사하기 (PC 카톡에 붙여넣기)'}</button>
     ${ids.length ? `<label class="check"><input type="checkbox" id="share-ph"> 사진 · 티켓도 같이 보내기 (${ids.length}장<span id="ph-size"></span>)</label>
       <p class="hint" style="margin-top:0">사진은 "파일로 보내기"에만 담겨요. 티켓에 이름 · 예약번호가 보일 수 있으니 남편에게만 보내 주세요.</p>` : ''}
-    <button class="btn block" data-act="shareFile">파일로 보내기</button>
+    <button class="btn block" data-act="shareFile">${isPhone() ? '파일로 보내기' : '파일로 저장하기 (PC 카톡에 끌어다 보내기)'}</button>
     <p class="hint">받는 쪽: 링크를 복사 → ODI 앱 ⚙ → "받은 링크 붙여넣기"</p>`);
   sharePrep.then(list => { const el = $('#ph-size'); if (el && list.length) el.textContent = ', 약 ' + mb(list.reduce((n, x) => n + x.data.length * 0.75, 0)); }).catch(() => {});
 }
@@ -1415,10 +1434,13 @@ function download(name, text) {
   a.download = name; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
+// 공유 창(navigator.share)은 휴대폰에서만. 윈도우 PC 공유 창은 카톡 등을 못 찾고 "다시 시도하세요"로 끝나서
+// PC에서는 링크는 복사, 파일은 바로 저장
+const isPhone = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function shareFile(name, text, title) {
   try {
     const file = new File([text], name, { type: 'application/json' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; }
+    if (isPhone() && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
   download(name, text);
 }
@@ -1426,11 +1448,11 @@ async function shareLink(t) {
   if (location.protocol === 'file:') { toast('링크 보내기는 앱을 인터넷에 올린 뒤에 쓸 수 있어요'); return; }
   const url = location.origin + location.pathname + '#import=' + await encodeTrip(t);
   if (url.length > 60000) toast('일정이 많아 링크가 길어요. 안 열리면 파일로 보내 주세요.');
-  if (navigator.share) {
+  if (isPhone() && navigator.share) {
     try { await navigator.share({ title: t.title, text: t.title + ' 여행 일정이에요 ✈ ♥', url }); return; }
     catch (e) { if (e.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(url); toast('링크를 복사했어요. 카톡에 붙여넣어 보내세요.'); }
+  try { await navigator.clipboard.writeText(url); toast(isPhone() ? '링크를 복사했어요. 카톡에 붙여넣어 보내세요.' : '링크를 복사했어요. PC 카톡 대화창에 Ctrl+V로 붙여넣어 보내세요.'); }
   catch (e) { window.prompt('이 링크를 복사해서 보내세요', url); }
 }
 async function handleImportLink(code) {
