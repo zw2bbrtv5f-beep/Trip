@@ -30,6 +30,7 @@ const ICONS = {
   coffee: '<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2"/><path d="M8 2v3M12 2v3"/>',
   camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
   bag: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  check: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m8 12.5 2.8 2.8L16.5 9"/>',
   scooter: '<circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M8.5 17h7.2"/><path d="M18 14.5 15.5 5H13"/><path d="M15 12H9.5a3.5 3.5 0 0 0-3.5 2.5"/><rect x="3" y="6" width="6" height="5" rx="1"/>',
   pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
   note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
@@ -70,7 +71,8 @@ function load() {
   return d;
 }
 function normTrip(t) {
-  ['flights', 'stays', 'places', 'expenses'].forEach(k => { if (!Array.isArray(t[k])) t[k] = []; });
+  ['flights', 'stays', 'places', 'expenses', 'packing'].forEach(k => { if (!Array.isArray(t[k])) t[k] = []; });
+  if (typeof t.packMemo !== 'string') t.packMemo = '';
   if (!t.days || typeof t.days !== 'object') t.days = {};
   if (!t.rates || typeof t.rates !== 'object') t.rates = {};
   if (!t.id) t.id = uid();
@@ -542,12 +544,12 @@ function tripForm(t) {
 }
 
 /* ---------- 장소 ---------- */
-function placeForm(t, p, after) {
+function placeForm(t, p, after, defCat) {
   const isNew = !p;
   p = p || {};
   openForm({
     title: isNew ? '장소 추가' : '장소 수정',
-    values: Object.assign({ cat: 'food' }, p, { loc: locValue(p) }),
+    values: Object.assign({ cat: CAT[defCat] ? defCat : 'food' }, p, { loc: locValue(p) }),
     fields: [
       { key: 'name', label: '이름', ph: '예: 딘타이펑' },
       { key: 'nameLocal', label: '현지어 이름', ph: '예: 鼎泰丰', help: '지도 검색과 "현지어로 보여주기"에 써요' },
@@ -1008,6 +1010,55 @@ function itemDetail(t, day, id) {
     ${isPlace || isStay ? attBlock(p, isStay ? '예약 확인서' : '사진 · 메뉴판 · 예약 확인서') : p.note ? attBlock(it, '사진') : ''}`);
 }
 
+/* ---------- 준비물 (4차) ---------- */
+const PACK_GROUPS = [['doc', '📄', '서류 · 돈'], ['tech', '🔌', '휴대폰 · 전자'], ['wear', '👕', '옷'], ['care', '🧴', '세면 · 약'], ['etc', '🎒', '기타']];
+const PACK_PRESET = {
+  doc: ['여권', '여권 사본 (사진)', '무비자 조건 확인', '항공권 · 숙소 확인서', '현금 (위안화 조금)', '해외 결제 카드'],
+  tech: ['알리페이 · 위챗페이 연결', '메이퇀 가입', '유심 / eSIM', '보조배터리 (기내 반입)', '충전기 · 케이블', '멀티 어댑터'],
+  wear: ['겉옷 (1월 상하이 쌀쌀)', '속옷 · 양말', '잠옷', '편한 신발'],
+  care: ['세면도구', '화장품', '상비약 (소화제 · 진통제 · 감기약)', '마스크'],
+  etc: ['휴지 · 물티슈', '숙소 현지어 주소 저장', '우산'],
+};
+function renderPack(t) {
+  const all = t.packing, done = all.filter(x => x.done).length;
+  const pct = all.length ? Math.round(done / all.length * 100) : 0;
+  const groups = PACK_GROUPS.map(g => {
+    const list = all.filter(x => (PACK_GROUPS.some(p => p[0] === x.g) ? x.g : 'etc') === g[0]).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+    if (!list.length) return '';
+    return `<div class="section-title">${g[1]} ${g[2]} <small>${list.filter(x => x.done).length} / ${list.length}</small></div>
+      <div class="card pack-card">${list.map(x => `<div class="pack-row ${x.done ? 'done' : ''}">
+        <button class="pack-ck" data-act="packToggle" data-id="${x.id}" aria-label="${x.done ? '챙김 풀기' : '챙김'}">${x.done ? '✓' : ''}</button>
+        <span class="pack-n" data-act="packToggle" data-id="${x.id}">${esc(x.name)}</span>
+        <button class="pack-ed" data-act="packEdit" data-id="${x.id}" aria-label="고치기">${ic('edit')}</button></div>`).join('')}</div>`;
+  }).join('');
+  const missing = Object.values(PACK_PRESET).flat().filter(n => !all.some(x => x.name === n)).length;
+  return `<div class="card pack-top"><div class="row"><b class="cute">${all.length ? (done === all.length ? '다 챙겼어요! 🎉' : `${done} / ${all.length} 챙김`) : '준비물'}</b><span class="spacer"></span><span class="meta">${pct}%</span></div>
+      <div class="pack-bar"><i style="width:${pct}%"></i></div></div>
+    ${all.length ? groups : `<div class="empty">챙길 것을 모아 두는 곳이에요.<br>추천 목록으로 시작하거나 아래 ＋ 로 하나씩 넣어요.</div>`}
+    ${missing ? `<button class="btn block ${all.length ? 'ghost' : 'primary'}" data-act="packPreset">🧳 중국 여행 추천 목록 넣기${all.length ? ` (없는 것 ${missing}개만)` : ''}</button>` : ''}
+    ${done ? '<button class="linkbtn" data-act="packReset">체크 모두 풀기</button>' : ''}
+    <div class="section-title">📝 메모</div>
+    <textarea class="pack-memo" id="pack-memo" rows="4" placeholder="살 것, 미리 할 일 등 자유롭게 (여권 · 카드 번호는 적지 마세요)">${esc(t.packMemo || '')}</textarea>`;
+}
+function packForm(t, x) {
+  const isNew = !x;
+  x = x || {};
+  openForm({
+    title: isNew ? '준비물 추가' : '준비물 고치기',
+    values: Object.assign({ g: 'etc' }, x),
+    fields: [
+      { key: 'name', label: '무엇을 챙길까요?', ph: '예: 선크림', help: isNew ? '여러 개는 쉼표(,)로 나눠 한 번에 넣을 수 있어요' : '' },
+      { key: 'g', label: '묶음', type: 'chips', options: PACK_GROUPS.map(g => [g[0], g[1] + ' ' + g[2]]) },
+    ],
+    onSave: v => {
+      if (!v.name) return '챙길 것을 적어 주세요';
+      if (!isNew) { Object.assign(x, v); return; }
+      v.name.split(',').map(s => s.trim()).filter(Boolean).forEach(n => t.packing.push({ id: uid(), g: v.g || 'etc', name: n, done: false }));
+    },
+    onDelete: isNew ? null : () => { t.packing = t.packing.filter(y => y !== x); },
+  });
+}
+
 /* ---------- 장소 목록 ---------- */
 let placeFilter = 'all', placeSort = '';
 function renderPlaces(t) {
@@ -1212,30 +1263,76 @@ function renderHome() {
     ? `<div class="card"><b>홈 화면에 앱으로 깔기</b><div class="memo">사파리 아래 공유 버튼(□↑) → "홈 화면에 추가". 깔고 나면 인터넷이 없어도 열려요.</div>
        <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-act="hideInstall">닫기</button></div></div>` : '';
   const next = upcoming[0];
-  const hero = next ? (() => {
-    const st = tripStatus(next);
-    return `<div class="hero" data-act="openTrip" data-id="${next.id}">
-      <div class="hero-cover">${next.cover ? `<span class="cover-img" data-thumb="${next.cover}"></span>` : COVER}</div>
-      <div class="hero-body"><div class="hero-title cute">${esc(next.title)}</div>
-        <div class="meta">${esc(next.dest || '')}${next.dest ? ' · ' : ''}${tripRange(next)}</div>
-        <div class="row" style="margin-top:8px">${st ? `<span class="badge ${st[1]}">${st[0]}</span>` : ''}<span class="spacer"></span><span class="chev">${ic('right')}</span></div></div></div>`;
-  })() : `<div class="hero" data-act="newTrip"><div class="hero-cover">${COVER}</div>
-      <div class="hero-body"><div class="hero-title cute">첫 여행을 만들어 볼까요?</div><div class="meta">아래 ＋ 를 눌러 시작해요</div></div></div>
-    <button class="linkbtn" data-act="sample">예시 여행 구경하기</button>`;
-  const mini = t => { const st = tripStatus(t); return `<div class="mini" data-act="openTrip" data-id="${t.id}"><div class="thumb"${t.cover ? ` data-thumb="${t.cover}"` : ''}>${esc(t.emoji || '✈️')}</div>
-    <div class="b"><b>${esc(t.title)}</b><span>${tripRange(t)}</span></div>${st && st[1] !== 'gray' ? `<span class="badge ${st[1]}">${st[0]}</span>` : ''}<span class="chev">${ic('right')}</span></div>`; };
+  const go = `<span class="home-go">${ic('right')}</span>`;
+  // 5차: 큰 여행 카드(표지 위로 흰 정보판이 겹침) → 바로가기 4칸 → 지난 여행 1개
+  const hero = next ? `<div class="home-card" data-act="openTrip" data-id="${next.id}">
+      <div class="home-cover">${next.cover ? `<span class="cover-img" data-thumb="${next.cover}"></span>` : COVER}</div>
+      <div class="home-info"><div class="home-title cute"><span>${esc(next.title)}</span>${go}</div>
+        <div class="home-date">${homeRange(next)}</div>
+        <div class="home-row">${homeDday(next) ? `<span class="dday">${homeDday(next)}</span>` : ''}${next.dest ? `<span class="home-dest">📍 ${esc(next.dest)}</span>` : ''}</div></div></div>
+    <div class="quick">
+      <button data-act="homeGo" data-id="${next.id}" data-to="plan"><span class="qi" data-q="plan">${ic('calendar')}</span>일정</button>
+      <button data-act="homeGo" data-id="${next.id}" data-to="book"><span class="qi" data-q="stay">${ic('bed')}</span>숙소</button>
+      <button data-act="homeGo" data-id="${next.id}" data-to="food"><span class="qi" data-q="food">${ic('fork')}</span>맛집</button>
+      <button data-act="homeGo" data-id="${next.id}" data-to="pack"><span class="qi" data-q="pack">${ic('check')}</span>준비물</button></div>`
+    : `<div class="home-card" data-act="newTrip"><div class="home-cover">${COVER}</div>
+      <div class="home-info"><div class="home-title cute"><span>${past.length ? '다음 여행을 만들어 볼까요?' : '첫 여행을 만들어 볼까요?'}</span></div><div class="home-date">아래 ＋ 를 눌러 시작해요</div></div></div>
+    ${past.length ? '' : '<button class="linkbtn" data-act="sample">예시 여행 구경하기</button>'}`;
+  const card = t => `<div class="past" data-act="openTrip" data-id="${t.id}"><div class="thumb"${t.cover ? ` data-thumb="${t.cover}"` : ''}>${esc(t.emoji || '✈️')}</div>
+    <div class="b"><b>${esc(t.title)}</b><span>${homeRange(t, true)}</span></div>${go}</div>`;
+  const pastList = homePastAll ? past : past.slice(0, 1);
   $('#app').className = 'home';
   $('#app').innerHTML = `<header class="top"><div class="brand-wrap"><div class="brand"><span class="logo cute">ODI</span><span class="logo-emo">✈️💕</span></div><div class="tagline">우리 오디 갈까?</div></div><span class="spacer"></span>
+      <button class="icbtn" data-act="calendar" aria-label="달력">${ic('calendar')}</button>
       <button class="icbtn" data-act="settings" aria-label="설정">${ic('sliders')}</button></header>
     <main>
       <div class="hello"><div class="hello-t cute">전윤정덕 쀼의 여행 👩‍❤️‍👨</div></div>
       ${install}${hero}
-      ${upcoming.length > 1 ? `<div class="section-title">다가오는 여행</div>${upcoming.slice(1).map(mini).join('')}` : ''}
-      ${past.length ? `<div class="section-title">지난 여행</div>${past.map(mini).join('')}` : ''}
+      ${upcoming.length > 1 ? `<div class="home-sec"><b>다가오는 여행</b></div>${upcoming.slice(1).map(card).join('')}` : ''}
+      ${past.length ? `<div class="home-sec"><b>지난 여행</b>${past.length > 1 ? `<button data-act="homePastAll">${homePastAll ? '접기' : `전체보기 ${past.length}`} ${ic(homePastAll ? 'up' : 'right')}</button>` : ''}</div>${pastList.map(card).join('')}` : ''}
       <button class="linkbtn" data-act="pasteLink">💌 받은 여행 넣기</button>
     </main>
     <button class="fab" data-act="newTrip" aria-label="새 여행">${ic('plus')}</button>`;
   fillThumbs($('#app'));
+}
+let homePastAll = false;
+// 2027.01.20 (수) – 01.23 (토) · 3박 4일   (short: 요일 없이)
+function homeRange(t, short) {
+  if (!t.start) return '날짜 미정';
+  const d = s => s.replace(/-/g, '.'), w = s => short ? '' : ' (' + wk(s) + ')';
+  if (!t.end) return d(t.start) + w(t.start);
+  const n = nights(t.start, t.end);
+  const e = t.end.slice(0, 4) === t.start.slice(0, 4) ? d(t.end.slice(5)) : d(t.end);
+  return `${d(t.start)}${w(t.start)} – ${e}${w(t.end)} · ${n}박 ${n + 1}일`;
+}
+// D-32 / D-DAY / 여행 중 2일차
+function homeDday(t) {
+  const st = tripStatus(t);
+  if (!st) return '';
+  if (st[0] === '여행 중') return '여행 중 ' + (tripDays(t).indexOf(todayIso()) + 1) + '일차';
+  return st[0];
+}
+/* ---------- 달력 (5차) ---------- */
+let calYM = null;
+function calendarSheet() {
+  if (!calYM) { const n = db.trips.filter(t => t.start && !isPast(t)).sort((a, b) => a.start.localeCompare(b.start))[0]; calYM = (n ? n.start : todayIso()).slice(0, 7); }
+  const [y, m] = calYM.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate(), today = todayIso();
+  let h = [...WEEK].map((w, i) => `<div class="wd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const s = `${calYM}-${String(d).padStart(2, '0')}`, wd = (first + d - 1) % 7;
+    const t = db.trips.find(x => x.start && x.start <= s && s <= (x.end || x.start));
+    const cls = ['d', wd === 0 ? 'sun' : wd === 6 ? 'sat' : '', t ? 'trip' : '', t && (s === t.start || wd === 0 || d === 1) ? 's' : '', t && (s === (t.end || t.start) || wd === 6 || d === days) ? 'e' : '', s === today ? 'today' : ''].join(' ');
+    h += t ? `<button class="${cls}" data-act="calGo" data-id="${t.id}" data-day="${s}">${d}</button>` : `<div class="${cls}">${d}</div>`;
+  }
+  const ymS = calYM;
+  const inMonth = db.trips.filter(t => t.start && t.start.slice(0, 7) <= ymS && ymS <= (t.end || t.start).slice(0, 7));
+  openSheet(`<div class="cal-head"><button class="icbtn" data-act="calMove" data-n="-1" aria-label="이전 달">${ic('back')}</button>
+      <b class="cute">${y}년 ${m}월</b><button class="icbtn" data-act="calMove" data-n="1" aria-label="다음 달">${ic('right')}</button></div>
+    <div class="cal-grid">${h}</div>
+    <div class="cal-list">${inMonth.length ? inMonth.map(t => `<div class="mini" data-act="calGo" data-id="${t.id}" data-day="${t.start}"><span class="cal-dot"></span><div class="b"><b>${esc(t.emoji || '✈️')} ${esc(t.title)}</b><span>${homeRange(t, true)}</span></div><span class="chev">${ic('right')}</span></div>`).join('')
+      : '<p class="hint" style="text-align:center">이 달에는 여행이 없어요</p>'}</div>`);
 }
 let curTrip = null;
 function renderTrip(t, tab, day) {
@@ -1245,8 +1342,9 @@ function renderTrip(t, tab, day) {
   if (tab === 'places') content = renderPlaces(t);
   else if (tab === 'book') content = renderBook(t);
   else if (tab === 'money') content = renderMoney(t);
+  else if (tab === 'pack') content = renderPack(t);
   else { tab = 'plan'; content = renderPlan(t, day); }
-  const plusAct = { plan: 'addItem', places: 'newPlace', book: 'newBooking', money: 'newExpense' }[tab];
+  const plusAct = { plan: 'addItem', places: 'newPlace', book: 'newBooking', money: 'newExpense', pack: 'newPack' }[tab];
   const tabA = (k, icon, label) => `<a href="#/trip/${t.id}/${k}" class="${tab === k ? 'on' : ''}">${ic(icon)}<span>${label}</span></a>`;
   $('#app').className = '';
   $('#app').innerHTML = `<header class="top"><button class="icbtn" data-act="home" aria-label="처음으로">${ic('back')}</button>
@@ -1256,9 +1354,15 @@ function renderTrip(t, tab, day) {
     <main>${content}</main>
     <nav class="tabs">${tabA('plan', 'calendar', '일정')}${tabA('places', 'pin', '장소')}
       <button class="tab-plus" data-act="${plusAct}" aria-label="추가">${ic('plus')}</button>
-      ${tabA('book', 'ticket', '예약')}${tabA('money', 'wallet', '경비')}</nav>`;
+      ${tabA('book', 'ticket', '예약')}${tabA('pack', 'check', '준비')}${tabA('money', 'wallet', '경비')}</nav>`;
   fillThumbs($('#app'));
   if (tab === 'plan') { const on = document.querySelector('#days .dchip.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); if ($('#wx')) fillWeather(t, $('#wx').dataset.day); }
+  if (tab === 'pack' && $('#pack-memo')) {
+    // 메모는 쓰는 대로 저장 (화면은 다시 그리지 않아 커서가 그대로)
+    let tm = null;
+    $('#pack-memo').addEventListener('input', e => { t.packMemo = e.target.value; clearTimeout(tm); tm = setTimeout(save, 400); });
+    $('#pack-memo').addEventListener('blur', () => { clearTimeout(tm); save(); });
+  }
   if (tab === 'money') {
     document.querySelectorAll('[data-rate]').forEach(inp => inp.addEventListener('change', () => {
       const v = Number(inp.value);
@@ -1434,7 +1538,8 @@ const actions = {
   },
   sample: () => { const t = sampleTrip(); db.trips.push(t); save(); location.hash = '#/trip/' + t.id + '/plan/' + t.start.slice(0, 8) + '21'; },
   hideInstall: () => { db.settings.hideInstall = true; save(); render(); },
-  newPlace: () => placeForm(curTrip, null),
+  // 장소 탭에서 고른 칩(관광 · 카페 등)으로 종류를 미리 골라 둠 ('전체' · '♥ 꼭'이면 맛집)
+  newPlace: () => placeForm(curTrip, null, null, placeFilter),
   placeDetail: d => { const p = findIn(curTrip.places, d.id); if (p) placeDetail(curTrip, p); },
   editPlace: d => placeForm(curTrip, findIn(curTrip.places, d.id)),
   heart: (d, el) => {
@@ -1484,6 +1589,24 @@ const actions = {
     const p = d.kind === 'stay' ? findIn(curTrip.stays, d.id) : findIn(curTrip.places, d.id);
     if (p) nearFoodSheet(curTrip, p);
   },
+  // 5차 첫 화면 · 달력
+  homeGo: d => {
+    if (d.to === 'food') { placeFilter = 'food'; placeSort = ''; location.hash = '#/trip/' + d.id + '/places'; return; }
+    location.hash = '#/trip/' + d.id + '/' + d.to;
+  },
+  homePastAll: () => { homePastAll = !homePastAll; render(); },
+  calendar: () => { calYM = null; calendarSheet(); },
+  calMove: d => { const [y, m] = calYM.split('-').map(Number); calYM = iso(new Date(y, m - 1 + Number(d.n), 1)).slice(0, 7); calendarSheet(); },
+  calGo: d => { closeSheet(); location.hash = '#/trip/' + d.id + '/plan/' + d.day; },
+  newPack: () => packForm(curTrip, null),
+  packEdit: d => { const x = findIn(curTrip.packing, d.id); if (x) packForm(curTrip, x); },
+  packToggle: d => { const x = findIn(curTrip.packing, d.id); if (!x) return; x.done = !x.done; save(); render(); },
+  packPreset: () => {
+    const t = curTrip; let n = 0;
+    Object.entries(PACK_PRESET).forEach(([g, names]) => names.forEach(name => { if (!t.packing.some(x => x.name === name)) { t.packing.push({ id: uid(), g, name, done: false }); n++; } }));
+    save(); render(); toast(n ? `${n}개를 넣었어요. 필요 없는 건 ✎로 지워요` : '이미 다 들어 있어요');
+  },
+  packReset: () => { if (!confirm('체크를 모두 풀까요? (항목은 그대로예요)')) return; curTrip.packing.forEach(x => { x.done = false; }); save(); render(); },
   meituan: d => {
     // 이름 복사를 기다리지 않고 바로 앱을 엶 (아이폰은 누른 순간에만 앱 열기를 허락함). imeituan:// 은 메이퇀 앱 주소(추정)
     if (navigator.clipboard && d.name) navigator.clipboard.writeText(d.name).then(() => toast('이름을 복사했어요. 메이퇀 검색창에 붙여넣으세요')).catch(() => {});
